@@ -1,3 +1,4 @@
+// lib/models/profile_page.dart
 import 'package:flutter/material.dart';
 import '../orders/orders_page.dart';
 import '../../widgets/custom/custom_bottom_nav.dart';
@@ -205,7 +206,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       backgroundImage: const AssetImage('assets/images/verify.png'),
                       backgroundColor: isDark ? Colors.grey[800] : Colors.grey[200],
                       onBackgroundImageError: (_, __) {},
-                      child: const Icon(Icons.person, size: 32),
                     ),
                   ),
                   const SizedBox(width: 12),

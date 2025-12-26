@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 // Providers
 import 'providers/keranjang_provider.dart';
 import 'providers/theme_provider.dart';
+import 'providers/auth_provider.dart';
+import 'providers/product_provider.dart';
 import 'screens/wishlist/wishlist_page.dart';
 import 'screens/cart/cart_page.dart';
 
@@ -29,6 +32,8 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => KeranjangProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()),
       ],
       child: const MyApp(),
     ),

@@ -1,12 +1,12 @@
 // lib/screens/wishlist/wishlist_page.dart
 import 'package:flutter/material.dart';
-import '../cart/cart_page.dart'; // BENAR: path relatif
-import '../../models/product.dart'; // Import model
+import '../cart/cart_page.dart';
+import '../../models/product.dart';
 import '../../widgets/custom/lens_chip.dart';
 import '../../widgets/custom/custom_bottom_nav.dart';
 
 class WishlistPage extends StatefulWidget {
-  const WishlistPage({Key? key}) : super(key: key); // Fix super.key
+  const WishlistPage({Key? key}) : super(key: key);
 
   @override
   State<WishlistPage> createState() => _WishlistPageState();
@@ -16,7 +16,6 @@ class _WishlistPageState extends State<WishlistPage> {
   int _currentIndex = 1;
   String selectedCategory = 'All';
 
-  // PERBAIKAN: TAMBAH `category` DI SETIAP Product()
   List<Product> products = [
     Product(
       id: '1',
@@ -25,7 +24,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product1.png',
       rating: 4.8,
       isPowered: false,
-      category: 'Women', // TAMBAH: untuk filter
+      category: 'Women',
     ),
     Product(
       id: '2',
@@ -34,7 +33,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product2.png',
       rating: 4.8,
       isPowered: false,
-      category: 'Women', // TAMBAH: untuk filter
+      category: 'Women',
     ),
     Product(
       id: '3',
@@ -43,7 +42,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product3.png',
       rating: 4.8,
       isPowered: true,
-      category: 'Women', // TAMBAH: untuk filter
+      category: 'Women',
     ),
     Product(
       id: '4',
@@ -52,7 +51,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product4.png',
       rating: 4.8,
       isPowered: true,
-      category: 'Men', // TAMBAH: untuk filter
+      category: 'Men',
     ),
     Product(
       id: '5',
@@ -61,7 +60,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product6.png',
       rating: 4.8,
       isPowered: false,
-      category: 'Unisex', // TAMBAH: untuk filter
+      category: 'Unisex',
     ),
     Product(
       id: '6',
@@ -70,7 +69,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product7.png',
       rating: 4.8,
       isPowered: true,
-      category: 'Child', // TAMBAH: untuk filter
+      category: 'Child',
     ),
     Product(
       id: '7',
@@ -79,7 +78,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product8.png',
       rating: 4.8,
       isPowered: false,
-      category: 'Dress', // TAMBAH: untuk filter
+      category: 'Dress',
     ),
     Product(
       id: '8',
@@ -88,7 +87,7 @@ class _WishlistPageState extends State<WishlistPage> {
       imageUrl: 'assets/images/product9.png',
       rating: 4.8,
       isPowered: false,
-      category: 'Women', // TAMBAH: untuk filter
+      category: 'Women',
     ),
   ];
 
@@ -106,8 +105,8 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  int get totalPrice {
-    return products.fold(0, (sum, p) => sum + p.price);
+  double get totalPrice {
+    return products.fold(0.0, (sum, p) => sum + p.price);
   }
 
   @override
@@ -137,7 +136,7 @@ class _WishlistPageState extends State<WishlistPage> {
                 const SizedBox(width: 6),
                 const Text('Total: ', style: TextStyle(color: Colors.black87, fontSize: 14, fontWeight: FontWeight.w500)),
                 Text(
-                  '\$$totalPrice', // Fix: string interpolation
+                  '\$${totalPrice.toStringAsFixed(0)}',
                   style: const TextStyle(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w500),
                 ),
               ],
@@ -195,7 +194,6 @@ class _WishlistPageState extends State<WishlistPage> {
                     itemCount: products.length,
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      // Perkecil tinggi kartu agar konsisten dengan home
                       childAspectRatio: 0.80,
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 16,
@@ -208,8 +206,6 @@ class _WishlistPageState extends State<WishlistPage> {
           ),
         ],
       ),
-
-      // Bottom Navigation
       bottomNavigationBar: CustomBottomNav(
         currentIndex: 1,
         onTap: (index) {
@@ -219,16 +215,33 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  Widget _chip(String label) => LensChip(
-        label: label,
-        selected: selectedCategory == label,
-        onTap: () => setState(() => selectedCategory = label),
-      );
+  Widget _chip(String label) {
+    final isSelected = selectedCategory == label;
+    return GestureDetector(
+      onTap: () => setState(() => selectedCategory = label),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFFFD794) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: isSelected ? const Color(0xFFFFD794) : Colors.grey.shade300),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'TomatoGrotesk',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black,
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildProductCard(Product product, int index) {
     return GestureDetector(
       onTap: () {
-        // Navigasi ke halaman detail produk
         Navigator.pushNamed(
           context,
           '/product-detail',
@@ -264,12 +277,19 @@ class _WishlistPageState extends State<WishlistPage> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Center(
-                      child: Image.asset(
-                        product.imageUrl,
-                        fit: BoxFit.contain,
-                        width: double.infinity,
-                        errorBuilder: (_, __, ___) => Icon(Icons.image_not_supported, color: Colors.grey[400], size: 50),
-                      ),
+                      child: product.imageUrl != null && product.imageUrl!.startsWith('http')
+                          ? Image.network(
+                              product.imageUrl!,
+                              fit: BoxFit.contain,
+                              width: double.infinity,
+                              errorBuilder: (_, __, ___) => Icon(Icons.image_not_supported, color: Colors.grey[400], size: 50),
+                            )
+                          : Image.asset(
+                              product.imageUrl ?? 'assets/images/product1.png',
+                              fit: BoxFit.contain,
+                              width: double.infinity,
+                              errorBuilder: (_, __, ___) => Icon(Icons.image_not_supported, color: Colors.grey[400], size: 50),
+                            ),
                     ),
                   ),
                 ),
@@ -328,7 +348,6 @@ class _WishlistPageState extends State<WishlistPage> {
   }
 }
 
-// Widget kecil untuk reusable
 class BadgeCount extends StatelessWidget {
   final int count;
   const BadgeCount({Key? key, required this.count}) : super(key: key);

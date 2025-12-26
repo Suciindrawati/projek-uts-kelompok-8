@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -13,13 +15,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passController = TextEditingController();
-  bool _agree = false; // tetap ada untuk UI, tapi tidak digunakan
+  final _confirmPassController = TextEditingController();
+  bool _agree = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passController.dispose();
+    _confirmPassController.dispose();
     super.dispose();
   }
 
@@ -92,10 +97,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // PASSWORD FIELD
                     _buildLabel('Password', isRequired: true),
                     const SizedBox(height: 8),
                     _buildTextField(_passController,
+                        hint: '', isPassword: true),
+                    const SizedBox(height: 16),
+
+                    // CONFIRM PASSWORD FIELD
+                    _buildLabel('Confirm Password', isRequired: true),
+                    const SizedBox(height: 8),
+                    _buildTextField(_confirmPassController,
                         hint: '', isPassword: true),
                     const SizedBox(height: 16),
 
@@ -125,26 +136,84 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       width: double.infinity,
                       height: 56,
                       child: ElevatedButton(
-                        onPressed: () {
-                          // Langsung ke halaman login, tanpa validasi
-                          Navigator.pushReplacementNamed(context, '/login');
-                        },
+                        onPressed: (_isLoading || !_agree)
+                            ? null
+                            : () async {
+                                if (_nameController.text.isEmpty ||
+                                    _emailController.text.isEmpty ||
+                                    _passController.text.isEmpty ||
+                                    _confirmPassController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text('Please fill all fields')),
+                                  );
+                                  return;
+                                }
+
+                                if (_passController.text !=
+                                    _confirmPassController.text) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content:
+                                            Text('Passwords do not match')),
+                                  );
+                                  return;
+                                }
+
+                                setState(() => _isLoading = true);
+                                try {
+                                  await Provider.of<AuthProvider>(context,
+                                          listen: false)
+                                      .register(
+                                    _nameController.text,
+                                    _emailController.text,
+                                    _passController.text,
+                                    _confirmPassController.text,
+                                  );
+                                  if (mounted) {
+                                    // After register, Laravel login automatically usually or we can redirect to login
+                                    // Our AuthProvider register also saves session and logs in
+                                    Navigator.pushReplacementNamed(
+                                        context, '/home');
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(e.toString())),
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _isLoading = false);
+                                  }
+                                }
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: creamColor,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30),
                           ),
+                          disabledBackgroundColor: creamColor.withOpacity(0.5),
                         ),
-                        child: const Text(
-                          'Sign Up',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                            fontFamily: 'TomatoGrotesk',
-                          ),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.black,
+                                ),
+                              )
+                            : const Text(
+                                'Sign Up',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                  fontFamily: 'TomatoGrotesk',
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 24),

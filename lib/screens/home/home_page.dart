@@ -1,5 +1,7 @@
 // lib/screens/home/home_page.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 // Widgets untuk halaman Home
 import 'widgets/custom_search_bar.dart';
@@ -38,12 +40,17 @@ class _HomePageState extends State<HomePage> {
             CustomSearchBar(onFilterPressed: _showFilter), // FIXED
             const BannerSection(),
             const SizedBox(height: 24),
-            const SectionTitle("Let's Get Started!"),
+            SectionTitle("Hello, ${Provider.of<AuthProvider>(context).user?['name'] ?? 'User'}!"),
             const SizedBox(height: 16),
             CategoryChips(
               categories: categories,
               selected: _selectedCategory,
-              onSelected: (cat) => setState(() => _selectedCategory = cat),
+              onSelected: (cat) {
+                // Update selected category locally
+                setState(() => _selectedCategory = cat);
+                // Navigate to Category screen; pass the selected category as argument
+                Navigator.pushNamed(context, '/category', arguments: {'category': cat});
+              },
             ),
             const SizedBox(height: 20),
             const ProductGrid(),

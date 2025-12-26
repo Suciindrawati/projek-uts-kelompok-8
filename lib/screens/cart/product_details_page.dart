@@ -4,10 +4,6 @@ import '../../models/product.dart';
 import 'delivery_address_page.dart';
 import 'cart_page.dart';
 
-// HAPUS INI:
-// import '../widgets/badge_count.dart';
-
-// PINDAHKAN BadgeCount KE SINI
 class BadgeCount extends StatelessWidget {
   final int count;
   const BadgeCount({Key? key, required this.count}) : super(key: key);
@@ -34,15 +30,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   int quantity = 1;
   final List<Color> colors = [Colors.blue, Colors.black, Colors.purple];
 
-  final List<String> imageList = [
-    'assets/images/product9.png',
-    'assets/images/product5.png',
-    'assets/images/product1.png',
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -63,7 +54,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   );
                 },
               ),
-              const Positioned(right: 8, top: 8, child: BadgeCount(count: 14)), // const OK
+              const Positioned(right: 8, top: 8, child: BadgeCount(count: 14)),
             ],
           ),
         ],
@@ -75,21 +66,27 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 🟠 Gambar Produk (Carousel)
+                  // Gambar Produk
                   Container(
                     height: 300,
                     color: Colors.grey[50],
                     child: Center(
-                      child: Image.asset(
-                        widget.product.imageUrl,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, size: 100),
-                      ),
+                      child: widget.product.imageUrl != null && widget.product.imageUrl!.startsWith('http')
+                          ? Image.network(
+                              widget.product.imageUrl!,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, size: 100),
+                            )
+                          : Image.asset(
+                              widget.product.imageUrl ?? 'assets/images/product1.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, size: 100),
+                            ),
                     ),
                   ),
                   const SizedBox(height: 16),
 
-                  // 🟢 Pilihan Warna (Emoji)
+                  // Pilihan Warna
                   SizedBox(
                     height: 80,
                     child: ListView.builder(
@@ -116,7 +113,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
                   const SizedBox(height: 16),
 
-                  // 🔵 Detail Produk
+                  // Detail Produk
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
@@ -204,7 +201,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             ),
           ),
 
-          // 🛒 Tombol Add to Cart
+          // Tombol Add to Cart
           Container(
             padding: const EdgeInsets.all(16),
             child: SizedBox(
